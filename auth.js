@@ -27,20 +27,25 @@ async function handleLogin() {
 
 // 2. REGISTRO DE USUARIO (Supabase Auth)
 async function toggleRegistro() {
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
-    
-    if (!email || !password) return alert("Ingresa un correo y contraseña para registrarte.");
-
-    const { data, error } = await sbClient.auth.signUp({ email, password });
-
-    if (error) {
-        alert("Error al registrar: " + error.message);
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  
+  if (!email || !password) return alert("Ingresa un correo y contraseña para registrarte.");
+  
+  const { data, error } = await sbClient.auth.signUp({ email, password });
+  if (error) {
+    alert("Error al registrar: " + error.message);
+  } else {
+    alert("¡Registro exitoso! Completa tu perfil ahora.");
+    // Esperar a que Supabase procese la sesión
+    const { data: { session } } = await sbClient.auth.getSession();
+    if(session) {
+      // Mostrar explícitamente la pantalla de registro de datos
+      mostrarVista('registroDatos');
     } else {
-        alert("¡Registro exitoso! Si no entras automáticamente, inicia sesión.");
-        // Intentar login automático tras registro si Supabase lo permite
-        if(data.session) window.location.reload();
+      window.location.reload();
     }
+  }
 }
 
 // 3. CERRAR SESIÓN
@@ -94,4 +99,5 @@ async function crearPerfilBancario() {
             if(btn) { btn.disabled = false; btn.innerText = "Crear Cuenta"; }
         }
     }
+
 }
